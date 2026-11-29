@@ -66,7 +66,7 @@ Future sprint scope and calendar must be reconfirmed after each review. Holiday 
 | CMS-01 | P1 | 3 | Done (PR #14) | Tenant-specific page index and detail; empty state, safe escaping, optional non-destructive local sample data |
 | DEV-01 | P1 | 3 | In Progress | Compose recipe, CI suite, review instructions, isolated local test and teardown documented |
 | TEN-03 | P0 | 5 | Done (PR #14) | Explicit BusinessMembership assignments; platform-wide Business/Domain/Membership administration is superuser-only; Page admin enforces Django permissions and membership, filters records and foreign-key choices; tests cover view/add/change/delete and reassignment |
-| ADMIN-01 | P1 | 3 | Backlog | Editing/publishing pages in Django admin is discoverable, consistent and tested; no unauthorized exposure |
+| ADMIN-01 | P1 | 3 | In Review (current PR) | Editing/publishing pages in Django admin is discoverable, consistent and tested; no unauthorized exposure |
 | CMS-02 | P1 | 3 | Backlog | Theme/template config is allowlisted, sane fallback and errors covered |
 | CMS-03 | P1 | 5 | Backlog | Normalize domains, reject conflicts, enforce coherent primary-domain rule, validate host routing |
 | SEC-01 | P0 | 5 | In Progress (production settings PR) | Production secrets, allowed hosts, CSRF, reverse proxy/TLS controls and `check --deploy` documented/tested |
@@ -154,3 +154,11 @@ PR #11 was merged into an already-merged feature branch, so its public CMS chang
 5. Removing a membership removes that business's Page administration access.
 
 **Important:** Django Admin itself is for authenticated staff, not a public customer CMS. No tenant editor accounts are created automatically. Local sample Pages are non-production test content.
+
+## Sprint 2 — ADMIN-01 implementation note (November 2026)
+
+The active PR improves Django Page administration for authorized editors: title-based slug suggestions, body search, 30-row pagination, and explicit bulk Publish/Unpublish actions. Both actions are guarded by Django's change permission and scope updates to the current user's assigned businesses. Regression tests verify that bulk actions cannot change another business's content and that view-only staff have no publish controls.
+
+**Acceptance workflow:** A superuser assigns the editor an active business membership and Django Page model permissions, creates a draft page, and confirms it is absent from public `/pages/`. An authorized editor then publishes it from the Page changelist. Verify it appears on that business's page index only. Unpublish and verify it disappears. Confirm an unassigned editor cannot edit or publish it.
+
+**Status:** Code is in PR review, pending GitHub CI and a local Docker/browser run. The local Mac was not modified during this increment. SEC-01 still requires actual Caddy/TLS/forwarded-header verification before a production launch.
