@@ -142,6 +142,61 @@ class TenantPageAdminTests(TestCase):
         self.assertContains(response, "Travel")
         self.assertContains(response, "Technology")
 
+    def test_bulk_publish_actions_only_change_owned_pages(self):
+        self.as_user(self.editor)
+        self.travel_page.is_published = False
+        self.travel_page.save(update_fields=["is_published"])
+        self.tech_page.is_published = False
+        self.tech_page.save(update_fields=["is_published"])
+        url = reverse("admin:pages_page_changelist")
+        response = self.client.post(url, {
+            "action": "publish_pages",
+            "_selected_action": [str(self.travel_page.pk), str(self.tech_page.pk)],
+            "index": "0",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.travel_page.refresh_from_db()
+        self.tech_page.refresh_from_db()
+        self.assertTrue(self.travel_page.is_published)
+        self.assertFalse(self.tech_page.is_published)
+        response = self.client.post(url, {
+            "action": "unpublish_pages",
+            "_selected_action": [str(self.travel_page.pk), str(self.tech_page.pk)],
+            "index": "0",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.travel_page.refresh_from_db()
+        self.tech_page.refresh_from_db()
+        self.assertFalse(self.travel_page.is_published)
+        self.assertFalse(self.tech_page.is_published)
+
+    def test_editor_changelist_has_publishing_controls(self):
+        self.as_user(self.editor)
+        response = self.client.get(reverse("admin:pages_page_changelist"))
+        self.assertContains(response, "Publish selected pages")
+        self.assertContains(response, "Unpublish selected pages")
+
+    def test_view_only_staff_cannot_use_publishing_actions(self):
+        viewer = User.objects.create_user(
+            username="viewer", password="localtest", is_staff=True
+        )
+        viewer.user_permissions.add(Permission.objects.get(
+            content_type__app_label="pages", codename="view_page"
+        ))
+        BusinessMembership.objects.create(user=viewer, business=self.adventures)
+        self.as_user(viewer)
+        response = self.client.get(reverse("admin:pages_page_changelist"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Publish selected pages")
+        self.assertNotContains(response, "Unpublish selected pages")
+        response = self.client.post(reverse("admin:pages_page_changelist"), {
+            "action": "unpublish_pages",
+            "_selected_action": [str(self.travel_page.pk)],
+            "index": "0",
+        })
+        self.travel_page.refresh_from_db()
+        self.assertTrue(self.travel_page.is_published)
+
     def test_membership_does_not_replace_django_model_permissions(self):
         user = User.objects.create_user(
             username="staff-no-permissions", password="localtest", is_staff=True

@@ -9,7 +9,22 @@ from .models import Page
 class PageAdmin(admin.ModelAdmin):
     list_display = ("title", "business", "slug", "is_published")
     list_filter = ("business", "is_published")
-    search_fields = ("title", "slug")
+    search_fields = ("title", "slug", "body")
+    prepopulated_fields = {"slug": ("title",)}
+    list_per_page = 30
+    actions = ("publish_pages", "unpublish_pages")
+
+    @admin.action(description="Publish selected pages", permissions=["change"])
+    def publish_pages(self, request, queryset):
+        allowed = self.get_queryset(request).filter(pk__in=queryset.values("pk"))
+        updated = allowed.update(is_published=True)
+        self.message_user(request, f"Published {updated} page(s).")
+
+    @admin.action(description="Unpublish selected pages", permissions=["change"])
+    def unpublish_pages(self, request, queryset):
+        allowed = self.get_queryset(request).filter(pk__in=queryset.values("pk"))
+        updated = allowed.update(is_published=False)
+        self.message_user(request, f"Unpublished {updated} page(s).")
 
     def _assigned_business_ids(self, request):
         if request.user.is_superuser:
