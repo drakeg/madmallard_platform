@@ -1,2 +1,20 @@
 {% extends "base_public.html" %}
-{% block content %}<section class="hero"><h1>{{ tenant.public_name }}</h1><p>{{ tenant.tagline }}</p></section>{% endblock %}
+{% block content %}
+<section class="hero hero-split" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="eyebrow-line"></span> WELCOME</p>
+    <h1 id="hero-title">{{ tenant.public_name|default:"Mad Mallard" }}</h1>
+    <p class="lead">{{ tenant.tagline|default:"Discover what we're building." }}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{% url 'page_index' %}{{ tenant_preview_query }}">Explore pages <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="art-caption"><span>WELCOME</span><strong>Built for what's next.</strong></div></div>
+</section>
+<section class="content-section" id="explore">
+  <div class="section-heading"><p class="eyebrow">DISCOVER MORE</p><h2>Explore our <em>pages.</em></h2></div>
+  <a class="btn btn-secondary" href="{% url 'page_index' %}{{ tenant_preview_query }}">View published pages ↗</a>
+</section>
+<section class="statement" id="about"><p class="eyebrow">ABOUT US</p><h2>{{ tenant.public_name|default:"Mad Mallard" }}</h2><p>{{ tenant.tagline }}</p></section>
+<section class="connect-panel" id="connect"><div><p class="eyebrow">COMING NEXT</p><h2>More to explore soon.</h2><p>We're building additional content and features.</p></div></section>
+{% endblock %}
