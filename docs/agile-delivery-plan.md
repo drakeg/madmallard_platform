@@ -1,6 +1,6 @@
 # Mad Mallard Platform — Agile Delivery Plan
 
-**Updated:** 2026-11-12  
+**Updated:** 2026-11-28  
 **Status:** Active product plan, estimates are planning assumptions rather than commitments.  
 **Product owner:** Repository owner (approves scope, merges and production deployments).  
 **Engineering:** AI-assisted implementation with human PR review and acceptance.  
@@ -61,15 +61,15 @@ Future sprint scope and calendar must be reconfirmed after each review. Holiday 
 | ID | Priority | Points | Status | Story / testable acceptance |
 | --- | --- | --- | --- | --- |
 | TEN-01 | P0 | 2 | Done (PR #3) | Hostname resolves active tenant; query override development-only; tests cover fallback and inactive tenant |
-| WEB-01 | P1 | 5 | In Review (PR #10) | Responsive, branded landing pages for all three sites; no false live-service claims |
-| TEN-02 | P0 | 3 | In Review (recovered in current PR) | Page detail is filtered by both current tenant and publication status; foreign/unpublished slugs return 404 |
-| CMS-01 | P1 | 3 | In Review (recovered in current PR) | Tenant-specific page index and detail; empty state, safe escaping, optional non-destructive local sample data |
+| WEB-01 | P1 | 5 | Done (PR #10) | Responsive, branded landing pages for all three sites; no false live-service claims |
+| TEN-02 | P0 | 3 | Done (PR #14) | Page detail is filtered by both current tenant and publication status; foreign/unpublished slugs return 404 |
+| CMS-01 | P1 | 3 | Done (PR #14) | Tenant-specific page index and detail; empty state, safe escaping, optional non-destructive local sample data |
 | DEV-01 | P1 | 3 | In Progress | Compose recipe, CI suite, review instructions, isolated local test and teardown documented |
-| TEN-03 | P0 | 5 | In Review (current PR) | Explicit BusinessMembership assignments; platform-wide Business/Domain/Membership administration is superuser-only; Page admin enforces Django permissions and membership, filters records and foreign-key choices; tests cover view/add/change/delete and reassignment |
+| TEN-03 | P0 | 5 | Done (PR #14) | Explicit BusinessMembership assignments; platform-wide Business/Domain/Membership administration is superuser-only; Page admin enforces Django permissions and membership, filters records and foreign-key choices; tests cover view/add/change/delete and reassignment |
 | ADMIN-01 | P1 | 3 | Backlog | Editing/publishing pages in Django admin is discoverable, consistent and tested; no unauthorized exposure |
 | CMS-02 | P1 | 3 | Backlog | Theme/template config is allowlisted, sane fallback and errors covered |
 | CMS-03 | P1 | 5 | Backlog | Normalize domains, reject conflicts, enforce coherent primary-domain rule, validate host routing |
-| SEC-01 | P0 | 5 | Backlog | Production secrets, allowed hosts, CSRF, reverse proxy/TLS controls and `check --deploy` documented/tested |
+| SEC-01 | P0 | 5 | In Progress (production settings PR) | Production secrets, allowed hosts, CSRF, reverse proxy/TLS controls and `check --deploy` documented/tested |
 | TEST-01 | P1 | 3 | Backlog | CI checks run tests, static validation and compose build smoke tests |
 | OPS-01 | P1 | 5 | Backlog | SQLite backup/restore runbook verified against a disposable copy; no data loss |
 | OPS-02 | P1 | 3 | Backlog | Minimal health/readiness endpoint with appropriate privacy; monitoring instructions |
