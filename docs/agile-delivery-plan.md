@@ -66,8 +66,8 @@ Future sprint scope and calendar must be reconfirmed after each review. Holiday 
 | CMS-01 | P1 | 3 | Done (PR #14) | Tenant-specific page index and detail; empty state, safe escaping, optional non-destructive local sample data |
 | DEV-01 | P1 | 3 | In Progress | Compose recipe, CI suite, review instructions, isolated local test and teardown documented |
 | TEN-03 | P0 | 5 | Done (PR #14) | Explicit BusinessMembership assignments; platform-wide Business/Domain/Membership administration is superuser-only; Page admin enforces Django permissions and membership, filters records and foreign-key choices; tests cover view/add/change/delete and reassignment |
-| ADMIN-01 | P1 | 3 | In Review (current PR) | Editing/publishing pages in Django admin is discoverable, consistent and tested; no unauthorized exposure |
-| CMS-02 | P1 | 3 | Backlog | Theme/template config is allowlisted, sane fallback and errors covered |
+| ADMIN-01 | P1 | 3 | Done (PR #18) | Editing/publishing pages in Django admin is discoverable, consistent and tested; no unauthorized exposure |
+| CMS-02 | P1 | 3 | In Review (current PR) | Theme/template config is allowlisted, sane fallback and errors covered |
 | CMS-03 | P1 | 5 | Backlog | Normalize domains, reject conflicts, enforce coherent primary-domain rule, validate host routing |
 | SEC-01 | P0 | 5 | In Progress (production settings PR) | Production secrets, allowed hosts, CSRF, reverse proxy/TLS controls and `check --deploy` documented/tested |
 | TEST-01 | P1 | 3 | Backlog | CI checks run tests, static validation and compose build smoke tests |
@@ -162,3 +162,11 @@ The active PR improves Django Page administration for authorized editors: title-
 **Acceptance workflow:** A superuser assigns the editor an active business membership and Django Page model permissions, creates a draft page, and confirms it is absent from public `/pages/`. An authorized editor then publishes it from the Page changelist. Verify it appears on that business's page index only. Unpublish and verify it disappears. Confirm an unassigned editor cannot edit or publish it.
 
 **Status:** Code is in PR review, pending GitHub CI and a local Docker/browser run. The local Mac was not modified during this increment. SEC-01 still requires actual Caddy/TLS/forwarded-header verification before a production launch.
+
+## Sprint 2 — CMS-02 brand preset hardening (November 29, 2026)
+
+The brand selector PR constrains Business `theme_key` and `template_key` in Django Admin to four shipped presets: Default, Adventures, Personal Training, and Solutions. A schema migration adds field choices without rewriting existing tenant data. Legacy invalid keys fall back to a neutral styled default rather than becoming arbitrary template paths or CSS classes.
+
+**Acceptance:** A superuser sees dropdowns rather than free-text preset entry; unknown values fail model `full_clean()`; all three existing brands render their correct homepage; a simulated legacy unknown template/theme still serves a usable fallback; no cross-tenant model changes. Automated GitHub tests must pass and Docker preview compatibility must be checked prior to marking Done.
+
+**Next backlog:** CMS-03 hostname normalization and primary-domain constraints, followed by closing outstanding SEC-01 Caddy/TLS checks. No AWS deployment is implied.
