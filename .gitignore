@@ -9,3 +9,6 @@ terraform.tfvars
 .DS_Store
 node_modules/
 app/staticfiles/
+
+# Local SQLite backups (may contain private site/customer data)
+app/db-backups/

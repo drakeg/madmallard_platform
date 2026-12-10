@@ -1,0 +1,15 @@
+# Never package local credentials, tenant/customer data, or recovery snapshots.
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-*
+db-backups/
+local-backups/
+__pycache__/
+*.pyc
+staticfiles/
+.pytest_cache/
+.coverage
+.DS_Store
+.git/
