@@ -1,6 +1,6 @@
 # Mad Mallard Platform — Agile Delivery Plan
 
-**Updated:** 2026-11-28  
+**Updated:** 2026-12-10  
 **Status:** Active product plan, estimates are planning assumptions rather than commitments.  
 **Product owner:** Repository owner (approves scope, merges and production deployments).  
 **Engineering:** AI-assisted implementation with human PR review and acceptance.  
@@ -67,8 +67,8 @@ Future sprint scope and calendar must be reconfirmed after each review. Holiday 
 | DEV-01 | P1 | 3 | In Progress | Compose recipe, CI suite, review instructions, isolated local test and teardown documented |
 | TEN-03 | P0 | 5 | Done (PR #14) | Explicit BusinessMembership assignments; platform-wide Business/Domain/Membership administration is superuser-only; Page admin enforces Django permissions and membership, filters records and foreign-key choices; tests cover view/add/change/delete and reassignment |
 | ADMIN-01 | P1 | 3 | Done (PR #18) | Editing/publishing pages in Django admin is discoverable, consistent and tested; no unauthorized exposure |
-| CMS-02 | P1 | 3 | In Review (current PR) | Theme/template config is allowlisted, sane fallback and errors covered |
-| CMS-03 | P1 | 5 | Backlog | Normalize domains, reject conflicts, enforce coherent primary-domain rule, validate host routing |
+| CMS-02 | P1 | 3 | Done (PR #19) | Theme/template config is allowlisted, sane fallback and errors covered |
+| CMS-03 | P1 | 5 | In Review (current PR) | Normalize domains, reject conflicts, enforce coherent primary-domain rule, validate host routing |
 | SEC-01 | P0 | 5 | In Progress (production settings PR) | Production secrets, allowed hosts, CSRF, reverse proxy/TLS controls and `check --deploy` documented/tested |
 | TEST-01 | P1 | 3 | Backlog | CI checks run tests, static validation and compose build smoke tests |
 | OPS-01 | P1 | 5 | Backlog | SQLite backup/restore runbook verified against a disposable copy; no data loss |
@@ -170,3 +170,14 @@ The brand selector PR constrains Business `theme_key` and `template_key` in Djan
 **Acceptance:** A superuser sees dropdowns rather than free-text preset entry; unknown values fail model `full_clean()`; all three existing brands render their correct homepage; a simulated legacy unknown template/theme still serves a usable fallback; no cross-tenant model changes. Automated GitHub tests must pass and Docker preview compatibility must be checked prior to marking Done.
 
 **Next backlog:** CMS-03 hostname normalization and primary-domain constraints, followed by closing outstanding SEC-01 Caddy/TLS checks. No AWS deployment is implied.
+
+## Sprint 2 closeout / Sprint 3 handoff (December 10, 2026)
+
+- PR #19 is merged; supported templates and themes are now constrained to allowed presets.
+- CMS-03 is in review: normalize hostnames, reject invalid URLs/ports/wildcards, enforce case-insensitive uniqueness, and permit at most one primary domain per business.
+- Domain migration checks existing entries and aborts with a specific explanation if normalization would collide or multiple primary domains exist. **It does not delete or silently choose a domain.** Run a backup before applying it to an existing environment.
+- A business can temporarily have no primary domain; choosing/ensuring one before public DNS cutover is an operator responsibility. Legacy `Business.primary_domain` is not automatically synchronized with the primary `Domain` row and remains a follow-up cleanup item.
+- Release gate remains open: secure TLS/proxy validation (SEC-01), backup/restore drill (OPS-01), health checks (OPS-02), and deployment runbook (OPS-03).
+- Sprint 3 priority: complete OPS-01 and TEST-01 so the Docker preview can be rebuilt, migrated, tested and recovered reliably, followed by TLS/proxy and health readiness work.
+
+**Review checklist:** All existing business homepages remain reachable; local `localhost` mapping works; duplicate case-insensitive hostname and duplicate primary-domain attempts are rejected in both forms and database; migration succeeds only where existing records can be normalized safely; no AWS or DNS changes in this PR.
