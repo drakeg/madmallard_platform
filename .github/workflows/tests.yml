@@ -21,3 +21,26 @@ jobs:
       - run: python manage.py check
       - run: python manage.py migrate --noinput
       - run: python manage.py test
+  docker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build production-shaped application image
+        run: docker build -t madmallard-platform-ci ./app
+      - name: Confirm local secrets and SQLite data are not inside image
+        run: |
+          docker run --rm --entrypoint sh madmallard-platform-ci -c             'test ! -f /app/.env && test ! -f /app/db.sqlite3 && test ! -d /app/db-backups'
+      - name: Run Django checks in image
+        run: |
+          docker run --rm \
+            -e DJANGO_DEBUG=True \
+            -e DJANGO_SECRET_KEY=ci-only-in-container-not-for-deployment \
+            -e DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,testserver \
+            madmallard-platform-ci python manage.py check
+      - name: Run isolated Django tests in image
+        run: |
+          docker run --rm \
+            -e DJANGO_DEBUG=True \
+            -e DJANGO_SECRET_KEY=ci-only-in-container-not-for-deployment \
+            -e DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,testserver \
+            madmallard-platform-ci python manage.py test

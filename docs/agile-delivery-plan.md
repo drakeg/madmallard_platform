@@ -68,10 +68,10 @@ Future sprint scope and calendar must be reconfirmed after each review. Holiday 
 | TEN-03 | P0 | 5 | Done (PR #14) | Explicit BusinessMembership assignments; platform-wide Business/Domain/Membership administration is superuser-only; Page admin enforces Django permissions and membership, filters records and foreign-key choices; tests cover view/add/change/delete and reassignment |
 | ADMIN-01 | P1 | 3 | Done (PR #18) | Editing/publishing pages in Django admin is discoverable, consistent and tested; no unauthorized exposure |
 | CMS-02 | P1 | 3 | Done (PR #19) | Theme/template config is allowlisted, sane fallback and errors covered |
-| CMS-03 | P1 | 5 | In Review (current PR) | Normalize domains, reject conflicts, enforce coherent primary-domain rule, validate host routing |
+| CMS-03 | P1 | 5 | Done (PR #21) | Normalize domains, reject conflicts, enforce coherent primary-domain rule, validate host routing |
 | SEC-01 | P0 | 5 | In Progress (production settings PR) | Production secrets, allowed hosts, CSRF, reverse proxy/TLS controls and `check --deploy` documented/tested |
-| TEST-01 | P1 | 3 | Backlog | CI checks run tests, static validation and compose build smoke tests |
-| OPS-01 | P1 | 5 | Backlog | SQLite backup/restore runbook verified against a disposable copy; no data loss |
+| TEST-01 | P1 | 3 | In Review (current PR) | CI checks run tests, static validation and compose build smoke tests |
+| OPS-01 | P1 | 5 | In Review (current PR) | SQLite backup/restore runbook verified against a disposable copy; no data loss |
 | OPS-02 | P1 | 3 | Backlog | Minimal health/readiness endpoint with appropriate privacy; monitoring instructions |
 | OPS-03 | P1 | 5 | Backlog | Explicit production deployment/rollback guide, infrastructure change preview and DNS gate |
 | BRD-01 | P1 | 3 | Backlog | Decide first business workflow using review feedback; define data model, privacy and integration constraints |
@@ -181,3 +181,12 @@ The brand selector PR constrains Business `theme_key` and `template_key` in Djan
 - Sprint 3 priority: complete OPS-01 and TEST-01 so the Docker preview can be rebuilt, migrated, tested and recovered reliably, followed by TLS/proxy and health readiness work.
 
 **Review checklist:** All existing business homepages remain reachable; local `localhost` mapping works; duplicate case-insensitive hostname and duplicate primary-domain attempts are rejected in both forms and database; migration succeeds only where existing records can be normalized safely; no AWS or DNS changes in this PR.
+
+
+## Sprint 3 execution update — December 10, 2026
+
+- CMS-03 domain validation was merged in PR #21; both PR CI checks passed. The latest main checks were still in progress at kickoff.
+- OPS-01: SQLite online backup and isolated restore verification commands, regression tests, and a disaster recovery runbook are implemented locally. A 200 KB snapshot of the Mac review database was created and verified successfully (16 tables; 24 migrations); no existing database was replaced. **Pending:** owner review/merge, off-host backup encryption and retention, and a full recovery exercise with media/configuration before production.
+- TEST-01: add a Docker image build and Django checks/test job to GitHub Actions. **Pending:** CI result on the review PR.
+- Local Docker configuration and credentials remain outside Git; no AWS/DNS changes.
+- Next Sprint 3 item: OPS-02 health/readiness checks, then OPS-03 deployment/rollback runbook and the remaining SEC-01 TLS/proxy release gate. No paid or public deployment authorization is implied.
