@@ -1,6 +1,6 @@
 # Mad Mallard Platform — Agile Delivery Plan
 
-**Updated:** 2026-12-12  
+**Updated:** 2026-12-18  
 **Status:** Active product plan, estimates are planning assumptions rather than commitments.  
 **Product owner:** Repository owner (approves scope, merges and production deployments).  
 **Engineering:** AI-assisted implementation with human PR review and acceptance.  
@@ -72,8 +72,8 @@ Future sprint scope and calendar must be reconfirmed after each review. Holiday 
 | SEC-01 | P0 | 5 | In Progress (production settings PR) | Production secrets, allowed hosts, CSRF, reverse proxy/TLS controls and `check --deploy` documented/tested |
 | TEST-01 | P1 | 3 | Done (PR #22) | CI checks run tests, static validation and compose build smoke tests |
 | OPS-01 | P1 | 5 | Done (PR #22; broader DR tasks remain) | SQLite backup/restore runbook verified against a disposable copy; no data loss |
-| OPS-02 | P1 | 3 | In Review (current PR) | Minimal health/readiness endpoint with appropriate privacy; monitoring instructions |
-| OPS-03 | P1 | 5 | Backlog | Explicit production deployment/rollback guide, infrastructure change preview and DNS gate |
+| OPS-02 | P1 | 3 | Done (PR #23) | Minimal health/readiness endpoint with appropriate privacy; monitoring instructions |
+| OPS-03 | P1 | 5 | In Review (current PR) | Explicit production deployment/rollback guide, infrastructure change preview and DNS gate |
 | BRD-01 | P1 | 3 | Backlog | Decide first business workflow using review feedback; define data model, privacy and integration constraints |
 | ADV-01 | P2 | 5 | Backlog | Adventures: publish and categorize trips/videos with real sources and working links |
 | PT-01 | P2 | 5 | Backlog | Training: service catalog and contact/intake requirements, with consent and access controls |
@@ -200,3 +200,12 @@ The brand selector PR constrains Business `theme_key` and `template_key` in Djan
 - Four new regression tests cover success, simulated DB failure, GET-only behavior, and no tenant-resolution query for liveness.
 - **Definition of done** remains GitHub CI passing, PR merge, and an acceptance test through the local Docker preview.
 - Next ready story: OPS-03 deployment and rollback runbook; SEC-01 still requires actual TLS/reverse-proxy security checks. Neither health endpoint provides an assurance about backup freshness, migrations, SSL/TLS, or full stack health.
+
+
+## Sprint 3 — OPS-03 deployment safety and rollback (December 18, 2026)
+
+- PR #23 reviewed and squash-merged after Django and Terraform workflows completed successfully; open PR backlog was clean at merge.
+- OPS-03 implements a **read-only release-preflight CLI**, validating explicit production settings, expected host/CSRF/HTTPS flags, and a recent SQLite snapshot that can be restored into isolation. This is distinct from production deployment and does not grant permission to alter AWS, DNS or customer data.
+- Added a production deployment/rollback runbook, release tracking, and CI regression tests for preflight.
+- **Accepted only after:** full local tests, preflight tests, Docker review verification, green PR checks, and owner review/merge. A complete authorized real-world rollback drill remains a release blocker.
+- Next: complete SEC-01 (real Caddy/TLS and forwarded-header configuration), then assess tenant routing fallback and commercial workflows.

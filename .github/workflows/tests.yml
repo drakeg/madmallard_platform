@@ -44,3 +44,9 @@ jobs:
             -e DJANGO_SECRET_KEY=ci-only-in-container-not-for-deployment \
             -e DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,testserver \
             madmallard-platform-ci python manage.py test
+  release-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run non-deploying release preflight regression tests
+        run: python3 -m unittest scripts.test_release_preflight -v
