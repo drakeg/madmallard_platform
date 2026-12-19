@@ -6,6 +6,10 @@ class TenantMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        # Health probes must work even if tenant routing or the DB is broken.
+        if request.path in ("/health/live/", "/health/ready/"):
+            request.tenant = None
+            return self.get_response(request)
         tenant = None
         host = request.get_host().split(":")[0].lower()
         # Query-string tenant selection is strictly a local development aid.

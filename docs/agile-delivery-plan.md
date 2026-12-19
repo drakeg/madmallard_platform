@@ -1,6 +1,6 @@
 # Mad Mallard Platform — Agile Delivery Plan
 
-**Updated:** 2026-12-10  
+**Updated:** 2026-12-12  
 **Status:** Active product plan, estimates are planning assumptions rather than commitments.  
 **Product owner:** Repository owner (approves scope, merges and production deployments).  
 **Engineering:** AI-assisted implementation with human PR review and acceptance.  
@@ -70,9 +70,9 @@ Future sprint scope and calendar must be reconfirmed after each review. Holiday 
 | CMS-02 | P1 | 3 | Done (PR #19) | Theme/template config is allowlisted, sane fallback and errors covered |
 | CMS-03 | P1 | 5 | Done (PR #21) | Normalize domains, reject conflicts, enforce coherent primary-domain rule, validate host routing |
 | SEC-01 | P0 | 5 | In Progress (production settings PR) | Production secrets, allowed hosts, CSRF, reverse proxy/TLS controls and `check --deploy` documented/tested |
-| TEST-01 | P1 | 3 | In Review (current PR) | CI checks run tests, static validation and compose build smoke tests |
-| OPS-01 | P1 | 5 | In Review (current PR) | SQLite backup/restore runbook verified against a disposable copy; no data loss |
-| OPS-02 | P1 | 3 | Backlog | Minimal health/readiness endpoint with appropriate privacy; monitoring instructions |
+| TEST-01 | P1 | 3 | Done (PR #22) | CI checks run tests, static validation and compose build smoke tests |
+| OPS-01 | P1 | 5 | Done (PR #22; broader DR tasks remain) | SQLite backup/restore runbook verified against a disposable copy; no data loss |
+| OPS-02 | P1 | 3 | In Review (current PR) | Minimal health/readiness endpoint with appropriate privacy; monitoring instructions |
 | OPS-03 | P1 | 5 | Backlog | Explicit production deployment/rollback guide, infrastructure change preview and DNS gate |
 | BRD-01 | P1 | 3 | Backlog | Decide first business workflow using review feedback; define data model, privacy and integration constraints |
 | ADV-01 | P2 | 5 | Backlog | Adventures: publish and categorize trips/videos with real sources and working links |
@@ -190,3 +190,13 @@ The brand selector PR constrains Business `theme_key` and `template_key` in Djan
 - TEST-01: add a Docker image build and Django checks/test job to GitHub Actions. **Pending:** CI result on the review PR.
 - Local Docker configuration and credentials remain outside Git; no AWS/DNS changes.
 - Next Sprint 3 item: OPS-02 health/readiness checks, then OPS-03 deployment/rollback runbook and the remaining SEC-01 TLS/proxy release gate. No paid or public deployment authorization is implied.
+
+
+## Sprint 3 — OPS-02 health and readiness (December 12, 2026)
+
+- PR #22 merged; SQLite backup and Docker CI smoke work now exists on main.
+- Health liveness endpoint reports HTTP-process status without tenant/database queries.
+- Health readiness endpoint confirms the configured DB can handle `SELECT 1`, failing with a generic 503 without connection strings or environment details.
+- Four new regression tests cover success, simulated DB failure, GET-only behavior, and no tenant-resolution query for liveness.
+- **Definition of done** remains GitHub CI passing, PR merge, and an acceptance test through the local Docker preview.
+- Next ready story: OPS-03 deployment and rollback runbook; SEC-01 still requires actual TLS/reverse-proxy security checks. Neither health endpoint provides an assurance about backup freshness, migrations, SSL/TLS, or full stack health.
